@@ -1,17 +1,123 @@
-{% extends "admin/base.html" %}
+{% extends 'base.html' %}{% load static %}{% block content %}
+<style>
+.mxd{--mxd-teal:#00707a;--mxd-teal-dark:#00555a;--mxd-ink:#17323a;--mxd-card:#ffffff;--mxd-soft:#eef6f6;--mxd-line:#d7e6e6;--mxd-muted:#5f7a80;--mxd-green:#1d9e75;--mxd-red:#d64545;--mxd-amber:#e8a13a}
+@media (prefers-color-scheme:dark){.mxd{--mxd-ink:#e8f2f2;--mxd-card:#15262b;--mxd-soft:#1b3036;--mxd-line:#2b454b;--mxd-muted:#9db8bc}}
+.mxd{color:var(--mxd-ink)}
+.mxd-hero{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;background:linear-gradient(120deg,var(--mxd-teal-dark),var(--mxd-teal));color:#fff;border-radius:18px;padding:1.25rem 1.5rem;margin-bottom:1.25rem;box-shadow:0 8px 24px rgba(0,85,90,.25)}
+.mxd-hero h1{font-size:1.9rem;font-weight:800;margin:0;letter-spacing:.2px}
+.mxd-hero p{margin:.25rem 0 0;opacity:.9}
+.mxd-hero .mxd-links a{color:#fff;text-decoration:none;font-weight:600;background:rgba(255,255,255,.16);padding:.45rem .8rem;border-radius:999px;margin-left:.4rem;display:inline-block}
+.mxd-hero .mxd-links a:hover{background:rgba(255,255,255,.3)}
+.mxd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1.25rem}
+.mxd-stat{background:var(--mxd-card);border:1px solid var(--mxd-line);border-radius:14px;padding:1rem 1.1rem}
+.mxd-stat .mxd-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mxd-muted);font-weight:700}
+.mxd-stat .mxd-value{font-size:1.25rem;font-weight:700;margin-top:.3rem;display:flex;align-items:center;gap:.5rem}
+.mxd-stat .mxd-sub{color:var(--mxd-muted);font-size:.85rem}
+.mxd-dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.mxd-dot.online{background:var(--mxd-green);box-shadow:0 0 0 4px rgba(29,158,117,.18)}
+.mxd-dot.offline{background:var(--mxd-red);box-shadow:0 0 0 4px rgba(214,69,69,.15)}
+.mxd-devices{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:1rem;margin-bottom:1.25rem}
+.mxd-device{background:var(--mxd-card);border:1px solid var(--mxd-line);border-radius:16px;padding:1.1rem 1.2rem}
+.mxd-device-top{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}
+.mxd-face{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#bfeef2,#5fb6bd);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex:none}
+.mxd-name{font-size:1.2rem;font-weight:800}
+.mxd-meta{color:var(--mxd-muted);font-size:.85rem}
+.mxd-status{text-align:right;font-weight:700}
+.mxd-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.9rem 0}
+.mxd-actions form{margin:0}
+.mxd-actions button{border:0;border-radius:999px;padding:.5rem .95rem;font-weight:700;color:#fff;cursor:pointer;font-size:.92rem}
+.mxd-actions button:hover{filter:brightness(1.1)}
+.mxd-b-wake{background:#1d9e75}.mxd-b-chat{background:#00707a}.mxd-b-homework{background:#5b7fb9}.mxd-b-reasoning{background:#7a5fb0}.mxd-b-trivia{background:#e8a13a;color:#3a2a05}.mxd-b-jokes{background:#e86a9a}.mxd-b-sleep{background:#546e7a}
+.mxd-links2{display:flex;flex-wrap:wrap;gap:.35rem .9rem;border-top:1px solid var(--mxd-line);padding-top:.7rem}
+.mxd-links2 a{color:var(--mxd-teal);font-weight:600;text-decoration:none;font-size:.92rem}
+.mxd-links2 a:hover{text-decoration:underline}
+.mxd-panel{background:var(--mxd-card);border:1px solid var(--mxd-line);border-radius:16px;padding:1.1rem 1.2rem;margin-bottom:1.25rem}
+.mxd-panel h2{font-size:1.15rem;font-weight:800;margin:0 0 .6rem}
+.mxd-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}
+.mxd-feed{max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:.5rem}
+.mxd-bubble{border-radius:12px;padding:.55rem .8rem;background:var(--mxd-soft);max-width:92%}
+.mxd-bubble.user{align-self:flex-end;background:#dcefe8}
+.mxd-bubble.flagged{outline:2px solid var(--mxd-red)}
+.mxd-bubble .mxd-bmeta{font-size:.75rem;color:var(--mxd-muted);margin-bottom:.15rem;font-weight:700}
+.mxd-debug{background:#0e1c20;color:#b9e6c9;border-radius:12px;padding:.8rem;font-size:.78rem;max-height:340px;overflow:auto;white-space:pre-wrap;margin:0}
+.mxd-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.8rem}
+.mxd-tool{display:block;background:var(--mxd-soft);border-radius:12px;padding:.9rem;text-decoration:none;color:var(--mxd-ink)}
+.mxd-tool:hover{outline:2px solid var(--mxd-teal)}
+.mxd-tool .mxd-emoji{font-size:1.4rem}
+.mxd-tool strong{display:block;margin:.3rem 0 .1rem}
+.mxd-tool small{color:var(--mxd-muted)}
+.mxd-badge{background:var(--mxd-soft);border:1px solid var(--mxd-line);border-radius:999px;padding:.2rem .7rem;font-size:.82rem;font-weight:700}
+.mxd details summary{cursor:pointer;font-weight:800}
+</style>
+<div class="mxd">
+{% if alert %}<div class="alert alert-primary shadow-sm">{{alert}}</div>{% endif %}
 
-{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Hive Site Admin') }}{% endblock %}
+<div class="mxd-hero">
+  <div>
+    <h1>🤖 Moxie Control Center</h1>
+    <p>See what she is doing, recover a stuck activity, and review conversations.</p>
+  </div>
+  <div class="mxd-links">
+    <a href="{% url 'hive:setup' %}">AI &amp; Network</a>
+    <a href="{% url 'hive:endpoint_qr' %}">Migration QR</a>
+    <a href="{% url 'hive:wifi_edit' %}">Wi-Fi QR</a>
+  </div>
+</div>
 
-{% block branding %}
-<div id="site-name"><a href="{% url 'admin:index' %}">OpenMoxie Administration</a> <span style="font-size:.65em;margin-left:1rem"><a href="{% url 'hive:dashboard' %}">Control Center</a> &middot; <a href="{% url 'hive:setup' %}">AI &amp; Network</a></span></div>
-{% if user.is_anonymous %}
-  {% include "admin/color_theme_toggle.html" %}
-{% endif %}
-{% endblock %}
+<div class="mxd-stats">
+  <div class="mxd-stat"><div class="mxd-label">MQTT service</div><div class="mxd-value"><span id="broker-dot" class="mxd-dot {% if service_status.broker_connected %}online{% else %}offline{% endif %}"></span><span id="broker-status">{% if service_status.broker_connected %}Connected{% else %}Disconnected{% endif %}</span></div></div>
+  <div class="mxd-stat"><div class="mxd-label">Robot activity</div><div class="mxd-value" id="device-activity" style="font-size:1.05rem">{{service_status.last_device_activity|default:'Waiting for Moxie'}}</div></div>
+  <div class="mxd-stat"><div class="mxd-label">Local AI</div><div class="mxd-value" style="font-size:1.05rem">{{ai_config.chat_provider|default:'Not set'}}</div><div class="mxd-sub">{{ai_config.stt_provider|default:'Not set'}} speech</div></div>
+  {% if safety_review_event %}<a class="mxd-stat" style="text-decoration:none;color:inherit" href="{% url 'hive:transcripts' safety_review_event.device.pk %}?date={{safety_review_date}}#event-{{safety_review_event.pk}}" aria-label="Review {{safety_alerts_today}} flagged conversation entr{{safety_alerts_today|pluralize:'y,ies'}} from today"><div class="mxd-label">Parent review today</div><div class="mxd-value" style="color:var(--mxd-red)">{{safety_alerts_today}} flagged</div><div class="mxd-sub">Open flagged conversation &rarr;</div></a>{% else %}<div class="mxd-stat"><div class="mxd-label">Parent review today</div><div class="mxd-value">0 flagged</div><div class="mxd-sub">Nothing needs review</div></div>{% endif %}
+</div>
 
-{% block nav-global %}
-<nav style="display:flex;gap:1rem;align-items:center;margin-left:1.5rem">
-  <a href="{% url 'hive:dashboard' %}" style="color:var(--header-link-color)">Control Center</a>
-  <a href="{% url 'hive:setup' %}" style="color:var(--header-link-color)">AI &amp; Network</a>
-</nav>
+{% if service_status.last_connect_error %}<div id="connection-error" class="alert alert-warning">{{service_status.last_connect_error}}</div>{% else %}<div id="connection-error" class="alert alert-warning d-none"></div>{% endif %}
+{% if service_status.last_processing_error %}<div id="processing-error" class="alert alert-danger">{{service_status.last_processing_error}}</div>{% else %}<div id="processing-error" class="alert alert-danger d-none"></div>{% endif %}
+<div id="robot-recovery" class="alert alert-warning {% if live or not recent_devices %}d-none{% endif %}"><strong>Moxie is not connected to OpenMoxie.</strong> A Wi-Fi check mark only confirms the network. If Wi-Fi or this computer's address changed, scan the <a href="{% url 'hive:wifi_edit' %}">Wi-Fi QR</a> if needed, then scan the <a href="{% url 'hive:endpoint_qr' %}">Migration QR</a>. A queued Wake or activity will start automatically after she reconnects.</div>
+<div id="sleep-recovery" class="alert alert-info d-none"><strong>Moxie is connected but sleeping.</strong> Touch her wake sensor or choose Wake &amp; Chat. The dashboard will update when she reports active.</div>
+
+<h2 class="h4 fw-bold mb-3">Your robots</h2>
+<div class="mxd-devices">
+{% for device in recent_devices %}
+  <section class="mxd-device" data-device-id="{{device.device_id}}">
+    <div class="mxd-device-top">
+      <div style="display:flex;gap:.8rem;align-items:center"><div class="mxd-face">🤖</div><div><div class="mxd-name">{{device.name|default:'Moxie'}}</div><div class="mxd-meta">Talking with {{device.robot_config.child_pii.nickname|default:'friend'}} • {{device.device_id}}</div></div></div>
+      <div class="mxd-status"><span class="mxd-dot {% if device.device_id in live %}online{% else %}offline{% endif %}"></span> <strong>{% if device.device_id in live %}Online{% else %}Offline{% endif %}</strong><div class="mxd-meta" data-device-mode="{{device.device_id}}">{{device.state.mode|default:'connecting'}}</div></div>
+    </div>
+    <div class="mxd-actions">
+      <form method="post" action="{% url 'hive:robot_control' device.pk %}">{% csrf_token %}<input type="hidden" name="action" value="wake"><button class="mxd-b-wake">Wake &amp; Chat</button></form>
+      <form method="post" action="{% url 'hive:robot_control' device.pk %}">{% csrf_token %}<input type="hidden" name="action" value="chat"><button class="mxd-b-chat">Chat</button></form>
+      <form method="post" action="{% url 'hive:robot_control' device.pk %}">{% csrf_token %}<input type="hidden" name="action" value="homework"><button class="mxd-b-homework">Homework</button></form>
+      <form method="post" action="{% url 'hive:robot_control' device.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reasoning"><button class="mxd-b-reasoning">Reason</button></form>
+      <form method="post" action="{% url 'hive:robot_control' device.pk %}">{% csrf_token %}<input type="hidden" name="action" value="trivia"><button class="mxd-b-trivia">Trivia</button></form>
+      <form method="post" action="{% url 'hive:robot_control' device.pk %}">{% csrf_token %}<input type="hidden" name="action" value="jokes"><button class="mxd-b-jokes">Jokes</button></form>
+      <form method="post" action="{% url 'hive:robot_control' device.pk %}">{% csrf_token %}<input type="hidden" name="action" value="sleep"><button class="mxd-b-sleep">Sleep</button></form>
+    </div>
+    <div class="mxd-links2"><a href="{% url 'hive:monitor' device.pk %}">Live monitor</a><a href="{% url 'hive:transcripts' device.pk %}">Conversations</a><a href="{% url 'hive:moxie_missions' device.pk %}">Activity rotation</a><a href="{% url 'hive:moxie_launcher' device.pk %}">Start activity</a><a href="{% url 'hive:moxie' device.pk %}">Family &amp; voice</a><a href="{% url 'hive:trivia_settings' device.pk %}">Trivia</a><a href="{% url 'hive:joke_settings' device.pk %}">Jokes</a><a href="{% url 'hive:puppet' device.pk %}">Puppet</a></div>
+    {% if forloop.first %}<span id="primary-live-url" data-url="{% url 'hive:live_activity' device.pk %}"></span>{% endif %}
+  </section>
+{% empty %}<div class="mxd-panel"><h2>No Moxie found yet</h2><p>Use the Migration QR and wake the robot. It will appear here after reaching MQTT.</p></div>{% endfor %}
+</div>
+
+<div class="mxd-panel" style="background:var(--mxd-soft)"><strong>Voice shortcuts:</strong> “Play trivia,” “Talk about something else,” “Stop this mission,” “Go to sleep,” “I’m Jack,” and “This is Daddy.” Safety flags are keyword-based review aids and can make mistakes; they are not a substitute for adult supervision.</div>
+
+<section class="mxd-panel"><div style="font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mxd-muted);font-weight:700">Parent Corner</div><h2>Tools for your family</h2><p style="color:var(--mxd-muted)">Personalize Moxie, shape activities, review local records, and keep an eye on live sessions.</p>{% for device in recent_devices %}<div class="mxd-tools"><a class="mxd-tool" href="{% url 'hive:moxie' device.pk %}"><span class="mxd-emoji">👪</span><strong>Family &amp; voice</strong><small>People, personality, pace</small></a><a class="mxd-tool" href="{% url 'hive:monitor' device.pk %}"><span class="mxd-emoji">✨</span><strong>Live room</strong><small>Commands and conversation</small></a><a class="mxd-tool" href="{% url 'hive:transcripts' device.pk %}"><span class="mxd-emoji">🔒</span><strong>Conversation privacy</strong><small>Review, download, delete</small></a><a class="mxd-tool" href="{% url 'hive:trivia_settings' device.pk %}"><span class="mxd-emoji">🧠</span><strong>Trivia studio</strong><small>Mix a no-repeat deck</small></a><a class="mxd-tool" href="{% url 'hive:joke_settings' device.pk %}"><span class="mxd-emoji">😄</span><strong>Joke studio</strong><small>Choose one or all lists</small></a><a class="mxd-tool" href="{% url 'hive:guide' %}"><span class="mxd-emoji">🚀</span><strong>Alpha guide</strong><small>Test and build together</small></a></div>{% empty %}<p>Connect a robot to open Parent Corner tools.</p>{% endfor %}</section>
+
+<div class="mxd-two">
+  <section class="mxd-panel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Live conversation</h2><span id="active-speaker" class="mxd-badge">Speaker: unknown</span></div><div id="conversation-feed" class="mxd-feed"><p style="color:var(--mxd-muted)">Waiting for conversation activity…</p></div></section>
+  <section class="mxd-panel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Live debug</h2><span style="color:var(--mxd-muted);font-size:.85rem">Auto-refreshing</span></div><pre id="debug-window" class="mxd-debug">Waiting for server logs…</pre></section>
+</div>
+
+<details class="mxd-panel"><summary>Content and maintenance</summary><div class="mxd-links2" style="border-top:0;margin-top:.8rem"><form method="post" action="{% url 'hive:reload_database' %}" style="margin:0">{% csrf_token %}<button style="background:none;border:0;color:var(--mxd-teal);font-weight:600;cursor:pointer;padding:0">Reload database content</button></form><a href="{% url 'hive:export_content' %}">Export content</a><a href="{% url 'admin:index' %}">Database admin</a></div><p style="color:var(--mxd-muted);margin:.8rem 0 0">{{conversations|length}} conversations and {{schedules|length}} schedules are installed.</p></details>
+</div>
+
+<script>
+(function(){
+ const statusUrl="{% url 'hive:connection_status' %}", liveMarker=document.getElementById('primary-live-url');
+ function time(v){if(!v)return 'Waiting for Moxie';const d=new Date(v);return isNaN(d)?v:d.toLocaleString()}
+ function renderEvents(events){const feed=document.getElementById('conversation-feed');feed.innerHTML='';if(!events.length){feed.innerHTML='<p style="color:var(--mxd-muted)">No recorded conversation yet.</p>';return}events.forEach(e=>{const needsReview=e.safety_flagged&&!e.safety_reviewed_at,b=document.createElement('div');b.className='mxd-bubble '+e.role+(needsReview?' flagged':'');const m=document.createElement('div');m.className='mxd-bmeta';m.textContent=(e.role==='user'?'Person':'Moxie')+' • '+new Date(e.time).toLocaleTimeString()+(needsReview?' • PARENT REVIEW: '+e.safety_categories.join(', '):'');const t=document.createElement('div');t.textContent=e.text;b.append(m,t);feed.appendChild(b)});feed.scrollTop=feed.scrollHeight}
+ async function refresh(){try{const s=await(await fetch(statusUrl,{cache:'no-store'})).json();const ok=s.broker_connected,connected=new Set(s.connected_devices||[]);document.getElementById('broker-dot').className='mxd-dot '+(ok?'online':'offline');document.getElementById('broker-status').textContent=ok?'Connected':'Disconnected';document.getElementById('device-activity').textContent=time(s.last_device_activity);let sleeping=false;document.querySelectorAll('[data-device-id]').forEach(card=>{const online=connected.has(card.dataset.deviceId),d=s.devices&&s.devices[card.dataset.deviceId];card.querySelector('.mxd-dot').className='mxd-dot '+(online?'online':'offline');card.querySelector('.mxd-dot + strong').textContent=online?'Online':'Offline';const mode=card.querySelector('[data-device-mode]');mode.textContent=online&&d&&d.mode?d.mode:(online?'connecting':'offline');sleeping=sleeping||(online&&d&&d.mode==='sleep')});document.getElementById('robot-recovery').classList.toggle('d-none',connected.size>0||!document.querySelector('[data-device-id]'));document.getElementById('sleep-recovery').classList.toggle('d-none',!sleeping);for(const [id,key] of [['connection-error','last_connect_error'],['processing-error','last_processing_error']]){const el=document.getElementById(id);el.textContent=s[key]||'';el.classList.toggle('d-none',!s[key])}if(liveMarker){const l=await(await fetch(liveMarker.dataset.url,{cache:'no-store'})).json();renderEvents(l.events);document.getElementById('active-speaker').textContent='Speaker: '+l.active_speaker;const dbg=document.getElementById('debug-window');dbg.textContent=l.debug.join('\n');dbg.scrollTop=dbg.scrollHeight}}catch(e){document.getElementById('connection-error').textContent='Live refresh failed: '+e.message;document.getElementById('connection-error').classList.remove('d-none')}}
+ refresh();setInterval(refresh,2500);
+})();
+</script>
 {% endblock %}
