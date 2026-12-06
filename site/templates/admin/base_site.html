@@ -1,17 +1,121 @@
-{% extends "admin/base.html" %}
+{% extends "admin/base_site.html" %}
+{% load i18n static log %}
 
-{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Hive Site Admin') }}{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+.amx-panel{background:var(--darkened-bg);border:1px solid var(--border-color);border-radius:10px;padding:16px 20px;margin-bottom:20px}
+.amx-panel h2{margin:0 0 4px;font-size:18px;color:var(--body-fg)}
+.amx-panel .amx-sub{color:var(--body-quiet-color);margin:0 0 14px}
+.amx-row{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin-bottom:12px}
+.amx-item{display:flex;align-items:center;gap:8px;font-size:14px}
+.amx-item .amx-lab{color:var(--body-quiet-color);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+.amx-dot{width:12px;height:12px;border-radius:50%;display:inline-block;background:#d64545}
+.amx-dot.online{background:#1d9e75}
+.amx-links a{display:inline-block;background:var(--primary);color:var(--primary-fg,#fff);padding:7px 14px;border-radius:999px;text-decoration:none;font-weight:700;margin-right:8px;font-size:13px}
+.amx-links a:hover{filter:brightness(1.12)}
+.amx-dev{font-size:13px;color:var(--body-quiet-color)}
+.amx-err{color:var(--error-fg,#ba2121);font-size:13px;margin-top:8px}
+</style>
+{% endblock %}
 
-{% block branding %}
-<div id="site-name"><a href="{% url 'admin:index' %}">OpenMoxie Administration</a> <span style="font-size:.65em;margin-left:1rem"><a href="{% url 'hive:dashboard' %}">Control Center</a> &middot; <a href="{% url 'hive:setup' %}">AI &amp; Network</a></span></div>
-{% if user.is_anonymous %}
-  {% include "admin/color_theme_toggle.html" %}
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+{% block coltype %}colMS{% endblock %}
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div class="amx-panel">
+  <h2>🤖 Moxie at a glance</h2>
+  <p class="amx-sub">Live status from your OpenMoxie server, right inside the admin. Updates every few seconds.</p>
+  <div class="amx-row">
+    <span class="amx-item"><span class="amx-lab">MQTT service</span><span id="amx-broker-dot" class="amx-dot"></span><strong id="amx-broker-status">Checking…</strong></span>
+    <span class="amx-item"><span class="amx-lab">Last robot activity</span><span id="amx-activity">—</span></span>
+    <span class="amx-item"><span class="amx-lab">Robots online</span><strong id="amx-count">—</strong></span>
+  </div>
+  <div id="amx-devices" class="amx-dev">Checking for robots…</div>
+  <div id="amx-error" class="amx-err"></div>
+  <div class="amx-links" style="margin-top:14px">
+    <a href="{% url 'hive:dashboard' %}">Control Center</a>
+    <a href="{% url 'hive:setup' %}">AI &amp; Network</a>
+    <a href="{% url 'hive:endpoint_qr' %}">Migration QR</a>
+  </div>
+</div>
+
+<div id="content-main">
+{% if app_list %}
+  {% for app in app_list %}
+  <div class="app-{{ app.app_label }} module">
+    <table>
+      <caption><a href="{{ app.app_url }}" class="section" title="{% blocktranslate with name=app.name %}Models in the {{ name }} application{% endblocktranslate %}">{{ app.name }}</a></caption>
+      {% for model in app.models %}
+      <tr class="model-{{ model.object_name|lower }}">
+        <th scope="row">{% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}</th>
+        <td>{% if model.add_url %}<a href="{{ model.add_url }}" class="addlink">{% translate 'Add' %}</a>{% endif %}</td>
+        <td>{% if model.admin_url %}{% if model.view_only %}<a href="{{ model.admin_url }}" class="viewlink">{% translate 'View' %}</a>{% else %}<a href="{{ model.admin_url }}" class="changelink">{% translate 'Change' %}</a>{% endif %}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endfor %}
+{% else %}
+  <p>{% translate "You don't have permission to view or edit anything." %}</p>
 {% endif %}
+</div>
+
+<script>
+(function(){
+  var url = "{% url 'hive:connection_status' %}";
+  function fmt(v){ if(!v) return 'Waiting for Moxie'; var d = new Date(v); return isNaN(d) ? v : d.toLocaleString(); }
+  async function refresh(){
+    try{
+      var s = await (await fetch(url, {cache:'no-store'})).json();
+      var ok = !!s.broker_connected;
+      document.getElementById('amx-broker-dot').className = 'amx-dot' + (ok ? ' online' : '');
+      document.getElementById('amx-broker-status').textContent = ok ? 'Connected' : 'Disconnected';
+      document.getElementById('amx-activity').textContent = fmt(s.last_device_activity);
+      var connected = s.connected_devices || [];
+      document.getElementById('amx-count').textContent = connected.length;
+      var box = document.getElementById('amx-devices');
+      if(!connected.length){ box.textContent = 'No robots connected right now.'; }
+      else{
+        box.innerHTML = '';
+        connected.forEach(function(id){
+          var d = (s.devices || {})[id] || {};
+          var line = document.createElement('div');
+          line.textContent = '🟢 ' + id + (d.mode ? ' — ' + d.mode : '');
+          box.appendChild(line);
+        });
+      }
+      document.getElementById('amx-error').textContent = s.last_connect_error || s.last_processing_error || '';
+    }catch(e){
+      document.getElementById('amx-broker-status').textContent = 'Status unavailable';
+      document.getElementById('amx-error').textContent = 'Live status failed: ' + e.message;
+    }
+  }
+  refresh(); setInterval(refresh, 2500);
+})();
+</script>
 {% endblock %}
 
-{% block nav-global %}
-<nav style="display:flex;gap:1rem;align-items:center;margin-left:1.5rem">
-  <a href="{% url 'hive:dashboard' %}" style="color:var(--header-link-color)">Control Center</a>
-  <a href="{% url 'hive:setup' %}" style="color:var(--header-link-color)">AI &amp; Network</a>
-</nav>
+{% block sidebar %}
+<div id="content-related">
+  <div class="module" id="recent-actions-module">
+    <h2>{% translate 'Recent actions' %}</h2>
+    <h3>{% translate 'My actions' %}</h3>
+    {% get_admin_log 10 as admin_log for_user user %}
+    {% if not admin_log %}
+      <p>{% translate 'None available' %}</p>
+    {% else %}
+      <ul class="actionlist">
+      {% for entry in admin_log %}
+        <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}deletelink{% endif %}">
+          {% if entry.is_deletion or not entry.get_admin_url %}{{ entry }}{% else %}<a href="{{ entry.get_admin_url }}">{{ entry }}</a>{% endif %}
+          <br>
+          {% if entry.content_type %}<span class="mini quiet">{{ entry.content_type.name }}</span>{% else %}<span class="mini quiet">{% translate 'Unknown content' %}</span>{% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</div>
 {% endblock %}
+
