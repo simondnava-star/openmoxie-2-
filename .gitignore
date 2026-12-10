@@ -11,3 +11,10 @@ local/work/**/*
 
 # Direct (non-Docker) runs keep the same generated database/log data here.
 site/work/**/*
+
+# Broker keys and certs - never commit
+keys/
+
+# Junk uploads
+*.mhtml
+*.exe
